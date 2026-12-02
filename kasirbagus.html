@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KasirKu POS — Aplikasi Kasir Modern</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    header span {
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .badge-Makanan { background: #fef3c7; color: #92400e; }
+    .badge-Minuman { background: #dbeafe; color: #1e40af; }
+    .badge-Camilan { background: #fce7f3; color: #9d174d; }
+    .badge-Paket { background: #d1fae5; color: #065f46; }
+
+    .menu-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .menu-price {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-btn:hover { filter: brightness(0.95); }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    .cart-list {
+      max-height: 270px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .del-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .summary-row.total {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px solid var(--border);
+    }
+
+    .pay-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .pay-box input {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 8px;
+      font-size: 14px;
+    }
+
+    @media print {
+      header, .panel:first-child, .no-print { display: none !important; }
+      .container { grid-template-columns: 1fr; margin: 0; }
+      .panel { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KasirKu POS — Kafe & Kuliner</h1>
+    <span id="tanggalJam"></span>
+  </header>
+
+  <div class="container">
+    <!-- PANEL KIRI: DAFTAR MENU -->
+    <div class="panel">
+      <div class="toolbar">
+        <h2>Daftar Menu</h2>
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari nama menu..." oninput="renderMenu()" />
+      </div>
+
+      <div class="categories" id="categoryBar"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- PANEL KANAN: KERANJANG & PEMBAYARAN -->
+    <div class="panel">
+      <h2>Keranjang Transaksi</h2>
+      <div class="cart-list" id="cartList"></div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong id="subtotalText">Rp0</strong>
+      </div>
+      <div class="summary-row">
+        <span>Diskon (10% jika ≥ Rp50.000)</span>
+        <strong id="diskonText" style="color: var(--accent);">-Rp0</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Total Bayar</span>
+        <span id="totalText">Rp0</span>
+      </div>
+
+      <div class="pay-box no-print">
+        <label for="uangBayar"><strong>Uang Pembeli (Rp)</strong></label>
+        <input type="number" id="uangBayar" placeholder="Contoh: 50000" oninput="renderSummary()" />
+        <div class="summary-row" style="margin-top: 10px; font-size: 15px;">
+          <span><strong>Kembalian</strong></span>
+          <strong id="kembaliText">Rp0</strong>
+        </div>
+      </div>
+
+      <div class="actions no-print">
+        <button class="btn-print" onclick="window.print()">Cetak Struk</button>
+        <button class="btn-reset" onclick="resetTransaksi()">Transaksi Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menus = [
+      { id: 1, nama: "Nasi Goreng Spesial", kategori: "Makanan", harga: 18000 },
+      { id: 2, nama: "Mie Ayam Bakso", kategori: "Makanan", harga: 15000 },
+      { id: 3, nama: "Ayam Geprek Sambal Matah", kategori: "Makanan", harga: 20000 },
+      { id: 4, nama: "Soto Ayam Lamongan", kategori: "Makanan", harga: 16000 },
+      { id: 5, nama: "Es Kopi Susu Gula Aren", kategori: "Minuman", harga: 12000 },
+      { id: 6, nama: "Es Teh Manis Jumbo", kategori: "Minuman", harga: 6000 },
+      { id: 7, nama: "Es Matcha Latte", kategori: "Minuman", harga: 15000 },
+      { id: 8, nama: "Jus Alpukat Cokelat", kategori: "Minuman", harga: 13000 },
+      { id: 9, nama: "Kentang Goreng Crispy", kategori: "Camilan", harga: 11000 },
+      { id: 10, nama: "Roti Bakar Cokelat Keju", kategori: "Camilan", harga: 12000 },
+      { id: 11, nama: "Tahu Walik (6 pcs)", kategori: "Camilan", harga: 10000 },
+      { id: 12, nama: "Paket Hemat Kenyang", kategori: "Paket", harga: 25000 }
+    ];
+
+    const categories = ["Semua", "Makanan", "Minuman", "Camilan", "Paket"];
+    let activeCategory = "Semua";
+    let keranjang = [];
+
+    function formatRp(angka) {
+      return "Rp" + Math.max(0, angka).toLocaleString("id-ID");
+    }
+
+    function updateJam() {
+      const now = new Date();
+      document.getElementById("tanggalJam").innerText =
+        now.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) +
+        " • " +
+        now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+        btn.innerText = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+
+      const filtered = menus.filter(item => {
+        const cocokKategori = activeCategory === "Semua" || item.kategori === activeCategory;
+        const cocokCari = item.nama.toLowerCase().includes(query);
+        return cocokKategori && cocokCari;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="empty-msg">Menu tidak ditemukan.</p>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "menu-card";
+        card.innerHTML = `
+          <div>
+            <span class="badge badge-${item.kategori}">${item.kategori}</span>
+            <div class="menu-name">${item.nama}</div>
+            <div class="menu-price">${formatRp(item.harga)}</div>
+          </div>
+          <button class="add-btn" onclick="tambahKeKeranjang(${item.id})">+ Tambah</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function tambahKeKeranjang(id) {
+      const menuItem = menus.find(m => m.id === id);
+      const ada = keranjang.find(k => k.id === id);
+      if (ada) {
+        ada.qty += 1;
+      } else {
+        keranjang.push({ ...menuItem, qty: 1 });
+      }
+      renderKeranjang();
+    }
+
+    function ubahQty(id, delta) {
+      const item = keranjang.find(k => k.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        keranjang = keranjang.filter(k => k.id !== id);
+      }
+      renderKeranjang();
+    }
+
+    function hapusItem(id) {
+      keranjang = keranjang.filter(k => k.id !== id);
+      renderKeranjang();
+    }
+
+    function renderKeranjang() {
+      const list = document.getElementById("cartList");
+      if (keranjang.length === 0) {
+        list.innerHTML = `<div class="empty-msg">Belum ada item dipilih. Klik <strong>+ Tambah</strong> pada menu.</div>`;
+        renderSummary();
+        return;
+      }
+
+      list.innerHTML = "";
+      keranjang.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <div>
+            <strong>${item.nama}</strong><br />
+            <small style="color: var(--muted);">${formatRp(item.harga)} × ${item.qty} = <strong>${formatRp(item.harga * item.qty)}</strong></small>
+          </div>
+          <div class="qty-controls no-print">
+            <button class="qty-btn" onclick="ubahQty(${item.id}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="ubahQty(${item.id}, 1)">+</button>
+            <button class="del-btn" onclick="hapusItem(${item.id})">Hapus</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const subtotal = keranjang.reduce((sum, item) => sum + item.harga * item.qty, 0);
+      const diskon = subtotal >= 50000 ? Math.round(subtotal * 0.1) : 0;
+      const total = subtotal - diskon;
+      const bayar = parseInt(document.getElementById("uangBayar").value || "0", 10);
+
+      document.getElementById("subtotalText").innerText = formatRp(subtotal);
+      document.getElementById("diskonText").innerText = "-" + formatRp(diskon);
+      document.getElementById("totalText").innerText = formatRp(total);
+
+      const kembaliEl = document.getElementById("kembaliText");
+      if (bayar === 0 && total === 0) {
+        kembaliEl.innerText = "Rp0";
+        kembaliEl.style.color = "inherit";
+      } else if (bayar < total) {
+        kembaliEl.innerText = "Kurang " + formatRp(total - bayar);
+        kembaliEl.style.color = "var(--danger)";
+      } else {
+        kembaliEl.innerText = formatRp(bayar - total);
+        kembaliEl.style.color = "var(--accent)";
+      }
+    }
+
+    function resetTransaksi() {
+      keranjang = [];
+      document.getElementById("uangBayar").value = "";
+      renderKeranjang();
+    }
+
+    updateJam();
+    setInterval(updateJam, 30000);
+    renderCategories();
+    renderMenu();
+    renderKeranjang();
+  </script>
+</body>
+</html>
